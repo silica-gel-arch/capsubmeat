@@ -16,4 +16,5 @@
   Type `cd server`
 
   Then Type `node server.js`
-  
+
+  DB=MySQL
