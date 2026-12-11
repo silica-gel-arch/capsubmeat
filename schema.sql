@@ -61,7 +61,7 @@ CREATE TABLE `admins` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='관리자 계정';
 
 -- -----------------------------------------------------
--- 3. categories
+-- 3. categories (초기 카테고리 데이터 포함)
 -- -----------------------------------------------------
 DROP TABLE IF EXISTS `categories`;
 CREATE TABLE `categories` (
@@ -71,8 +71,12 @@ CREATE TABLE `categories` (
   UNIQUE KEY `name` (`name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='상품 카테고리';
 
+INSERT INTO `categories` (`name`) VALUES 
+('전체'), ('교재'), ('전공서적'), ('학용품'), ('전자기기'), 
+('도서'), ('가구/인테리어'), ('의류/잡화'), ('스포츠/레저'), ('생활용품'), ('기타');
+
 -- -----------------------------------------------------
--- 4. products
+-- 4. products (BIGINT 가격 및 view_count, like_count 호환 컬럼 반영)
 -- -----------------------------------------------------
 DROP TABLE IF EXISTS `products`;
 CREATE TABLE `products` (
@@ -80,13 +84,15 @@ CREATE TABLE `products` (
   `seller_id` bigint NOT NULL COMMENT '판매자 ID',
   `category_id` int NOT NULL COMMENT '카테고리 ID',
   `title` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '상품 제목',
-  `price` int NOT NULL DEFAULT '0' COMMENT '가격',
+  `price` bigint NOT NULL DEFAULT '0' COMMENT '가격',
   `description` text COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '상품 설명',
   `address` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '거래 희망 위치',
   /* [수정됨] 4번 프라이버시 보호: 거래 희망 위치 역시 비식별화를 위해 소수점 4자리 제한 */
   `latitude` decimal(10,4) DEFAULT NULL COMMENT '거래 희망 위도 (소수점 4자리 제한)',
   `longitude` decimal(11,4) DEFAULT NULL COMMENT '거래 희망 경도 (소수점 4자리 제한)',
   `status` enum('ON_SALE','RESERVED','SOLD_OUT') COLLATE utf8mb4_unicode_ci DEFAULT 'ON_SALE' COMMENT '상태 (판매중, 예약중, 거래완료)',
+  `view_count` int DEFAULT '0' COMMENT '조회수',
+  `like_count` int DEFAULT '0' COMMENT '관심(찜) 수',
   `is_premium` tinyint(1) DEFAULT '0' COMMENT '프리미엄 노출 여부',
   `created_at` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '등록일',
   `updated_at` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일',
@@ -113,7 +119,7 @@ CREATE TABLE `product_stats` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='상품 통계 (조회수, 찜 수)';
 
 -- -----------------------------------------------------
--- 5. posts
+-- 5. posts (view_count, like_count 호환 컬럼 반영)
 -- -----------------------------------------------------
 DROP TABLE IF EXISTS `posts`;
 CREATE TABLE `posts` (
@@ -122,6 +128,8 @@ CREATE TABLE `posts` (
   `board_type` enum('FREE','QUESTION','INFO') COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '게시판 유형',
   `title` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '게시글 제목',
   `content` text COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '게시글 내용',
+  `view_count` int DEFAULT '0' COMMENT '조회수',
+  `like_count` int DEFAULT '0' COMMENT '좋아요 수',
   `created_at` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '작성일',
   `updated_at` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일',
   `deleted_at` datetime DEFAULT NULL COMMENT '삭제 일시 (논리적 삭제 처리용)',
